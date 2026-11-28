@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFMASTERBD POWERBOY SUNY</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <div class="logo">FF<span>MASTER</span>BD</div>
+        <h1>POWERBOY SUNY</h1>
+        <p class="subtitle">WELCOME TO YOUR PRIVATE WORLD</p>
+
+        <div class="card">
+            <div class="tabs">
+                <button id="loginTab" class="active" onclick="showForm('login')">LOGIN</button>
+                <button id="registerTab" onclick="showForm('register')">REGISTER</button>
+            </div>
+
+            <form id="loginForm">
+                <h2>Welcome Back</h2>
+                <input id="loginUsername" type="text" placeholder="Username" required>
+                <input id="loginPassword" type="password" placeholder="Password" required>
+                <button class="submit" type="submit">LOGIN NOW</button>
+            </form>
+
+            <form id="registerForm" hidden>
+                <h2>Create Account</h2>
+                <input id="registerUsername" type="text" placeholder="Choose Username" required>
+                <input id="registerPassword" type="password" placeholder="Create Password (8+ characters)" required minlength="8">
+                <button class="submit" type="submit">CREATE ACCOUNT</button>
+            </form>
+
+            <p id="message"></p>
+        </div>
+
+        <footer>© 2026 FFMASTERBD POWERBOY SUNY</footer>
+    </main>
+
+<script>
+function showForm(type) {
+    document.getElementById('loginForm').hidden = type !== 'login';
+    document.getElementById('registerForm').hidden = type !== 'register';
+    document.getElementById('loginTab').classList.toggle('active', type === 'login');
+    document.getElementById('registerTab').classList.toggle('active', type === 'register');
+    document.getElementById('message').textContent = '';
+}
+
+async function sendRequest(endpoint, username, password) {
+    const message = document.getElementById('message');
+    message.textContent = 'Please wait...';
+
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        });
+
+        const result = await response.json();
+        message.textContent = result.message || result.error;
+        message.className = response.ok ? 'success' : 'error';
+    } catch (error) {
+        message.textContent = 'Connection error. Please try again.';
+        message.className = 'error';
+    }
+}
+
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    sendRequest('/login',
+        document.getElementById('loginUsername').value,
+        document.getElementById('loginPassword').value);
+});
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    sendRequest('/register',
+        document.getElementById('registerUsername').value,
+        document.getElementById('registerPassword').value);
+});
+</script>
+</body>
+</html>

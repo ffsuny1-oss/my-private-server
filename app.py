@@ -1,6 +1,6 @@
 import os
 import psycopg
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -31,9 +31,7 @@ init_db()
 
 @app.route("/")
 def home():
-    return jsonify({
-        "message": "My Private Test Server is running"
-    })
+    return render_template("index.html")
 
 @app.route("/register", methods=["POST"])
 def register():
